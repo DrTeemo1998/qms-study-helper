@@ -36,9 +36,9 @@
 <main>
   <section>
     <h2>1) Dán QR / link và tách bước 1 – bước 2</h2>
-    <label for="qrFile">Ảnh QR (nếu trình duyệt hỗ trợ đọc mã)</label>
+    <label for="qrFile">Ảnh QR — tải lên hoặc dán ảnh bằng Ctrl+V</label>
     <input id="qrFile" type="file" accept="image/*">
-    <p id="qrStatus" class="hint">Hoặc dán link sau khi quét QR, hay dán cả đoạn text có chứa link vào ô dưới.</p>
+    <p id="qrStatus" class="hint">App đọc QR ngay trong trình duyệt rồi tự tách Link 1 / Link 2. Hoặc dán link sau khi quét QR, hay dán cả đoạn text có chứa link vào ô dưới.</p>
     <label for="pasteArea">Text / link dán vào</label>
     <textarea id="pasteArea" placeholder="Dán link QR, link Drive bước 1 và link Microsoft Forms bước 2 vào đây..."></textarea>
     <div class="row" style="margin-top:10px">
@@ -101,7 +101,8 @@
     <table><thead><tr><th>Ngày</th><th>Chủ đề</th><th>Điểm</th></tr></thead><tbody id="historyBody"></tbody></table>
   </section>
 </main>
-<footer>QMS Study Helper v1.0.0 · Dữ liệu chỉ lưu trong trình duyệt của bạn. Hãy xuất JSON định kỳ nếu muốn giữ lịch sử khi đổi máy.</footer>
+<footer>QMS Study Helper v1.1.0 · Dữ liệu chỉ lưu trong trình duyệt của bạn. Hãy xuất JSON định kỳ nếu muốn giữ lịch sử khi đổi máy.</footer>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -138,16 +139,40 @@ document.querySelectorAll('[data-open]').forEach(btn=>btn.onclick=()=>{
   if(!/^https?:\/\//i.test(url)){alert('Link chưa hợp lệ. Hãy dán link đầy đủ bắt đầu bằng https://');return;}
   window.open(url,'_blank','noopener');
 });
-$('qrFile').addEventListener('change',async e=>{
-  const file=e.target.files[0]; if(!file)return;
-  if(!('BarcodeDetector' in window)){$('qrStatus').innerHTML='<span class="warn">Trình duyệt này chưa hỗ trợ đọc QR từ ảnh.</span> Hãy quét bằng camera rồi dán link vào ô dưới.';return;}
+async function decodeQrFile(file){
+  const bitmap=await createImageBitmap(file);
+  if('BarcodeDetector' in window){
+    try{
+      const detector=new BarcodeDetector({formats:['qr_code']});
+      const codes=await detector.detect(bitmap);
+      if(codes.length&&codes[0].rawValue)return codes[0].rawValue;
+    }catch(err){/* fall through to jsQR */}
+  }
+  if(typeof window.jsQR!=='function')throw new Error('qr decoder unavailable');
+  const scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+  canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+  const imageData=ctx.getImageData(0,0,canvas.width,canvas.height);
+  const code=window.jsQR(imageData.data,canvas.width,canvas.height,{inversionAttempts:'attemptBoth'});
+  if(!code||!code.data)throw new Error('no qr');
+  return code.data;
+}
+async function handleQrFile(file){
+  if(!file)return;
+  $('qrStatus').textContent='Đang đọc ảnh QR...';
   try{
-    const detector=new BarcodeDetector({formats:['qr_code']});
-    const bitmap=await createImageBitmap(file);
-    const codes=await detector.detect(bitmap);
-    if(!codes.length)throw new Error('no qr');
-    $('pasteArea').value=codes[0].rawValue; analyzeLinks();
-  }catch(err){$('qrStatus').innerHTML='<span class="warn">Chưa đọc được QR trong ảnh.</span> Thử ảnh rõ hơn hoặc dán link sau khi quét.';}
+    $('pasteArea').value=await decodeQrFile(file);
+    persistFields();
+    analyzeLinks();
+  }catch(err){$('qrStatus').innerHTML='<span class="warn">Chưa đọc được QR trong ảnh.</span> Thử ảnh rõ hơn, cắt sát mã QR, hoặc dán link sau khi quét.';}
+}
+$('qrFile').addEventListener('change',e=>handleQrFile(e.target.files[0]));
+document.addEventListener('paste',e=>{
+  const item=[...(e.clipboardData?e.clipboardData.items:[])].find(i=>i.type.startsWith('image/'));
+  if(item)handleQrFile(item.getAsFile());
 });
 
 const KEYWORDS=['kiểm tra','tuân thủ','phải','không được','trách nhiệm','trước khi','sau khi','quy trình','tiêu chuẩn','an toàn','chất lượng','báo cáo','xác nhận','đảm bảo','nguy cơ','sự cố','thiết bị','hồ sơ','đào tạo','quy định'];

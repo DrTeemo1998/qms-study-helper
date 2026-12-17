@@ -6,7 +6,7 @@ Người dùng tự trả lời các câu hỏi và tự bấm Gửi. App không
 
 ## Cách dùng
 
-1. Quét QR rồi dán link, hoặc tải ảnh QR nếu trình duyệt hỗ trợ đọc mã.
+1. Tải ảnh QR lên, dán ảnh QR bằng Ctrl+V, hoặc quét QR rồi dán link. App đọc QR trong trình duyệt bằng BarcodeDetector hoặc thư viện jsQR dự phòng.
 2. Bấm **Tách link tự động**, kiểm tra đúng tháng/chủ đề.
 3. Mở bản tin bước 1, copy phần text chính dán vào app.
 4. Bấm **Tóm tắt + tạo flashcard**, đọc ý chính và tự kiểm tra.
