@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="QMS Study Helper: tách link từ QR, tóm tắt bản tin, flashcard, checklist và lịch sử điểm. Người dùng tự trả lời và tự gửi bài.">
+<title>QMS Study Helper — Học nhanh, tự làm bài</title>
+<style>
+  :root{--bg:#f4f6fb;--card:#fff;--text:#172033;--muted:#667085;--line:#d9e0ec;--brand:#5b3df5;--brand2:#0e9f6e;--soft:#eef2ff}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+  header{background:linear-gradient(135deg,#4c1d95,#2563eb);color:#fff;padding:22px 16px}
+  header h1{margin:0 0 6px;font-size:26px} header p{margin:0;opacity:.94;line-height:1.45;max-width:980px}
+  main{max-width:980px;margin:0 auto;padding:16px;display:grid;gap:16px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 4px 18px rgba(16,24,40,.05)}
+  h2{margin:0 0 12px;font-size:19px} label{display:block;font-weight:650;margin:12px 0 6px}
+  input,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit;background:#fff;color:var(--text)}
+  textarea{min-height:96px;resize:vertical;line-height:1.5} .big{min-height:170px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center} .row>*{flex:1} .row .shrink{flex:0 0 auto}
+  button{border:0;border-radius:10px;padding:11px 14px;font:inherit;font-weight:700;cursor:pointer;background:var(--brand);color:#fff}
+  button.secondary{background:var(--soft);color:#3730a3} button.green{background:var(--brand2)} button.ghost{background:#fff;color:var(--text);border:1px solid var(--line)}
+  .hint{color:var(--muted);font-size:14px;line-height:1.5} .pill{display:inline-block;background:var(--soft);color:#3730a3;border-radius:999px;padding:4px 9px;margin:3px 4px 3px 0;font-size:13px;font-weight:650}
+  ul{line-height:1.6;padding-left:22px} .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+  .flash{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fbfcff;cursor:pointer;min-height:132px;line-height:1.55;text-align:left;width:100%}
+  .flash b{color:var(--brand)} .check{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #eef1f6;line-height:1.45;font-weight:500}
+  .check input{width:auto;margin-top:3px;transform:scale(1.2)} .timer{font-size:34px;font-weight:800;letter-spacing:1px}
+  .ok{color:var(--brand2);font-weight:750} .warn{color:#b45309;font-weight:700} table{width:100%;border-collapse:collapse} td,th{border-bottom:1px solid #eef1f6;padding:9px;text-align:left}
+  footer{max-width:980px;margin:0 auto;padding:0 16px 24px;color:var(--muted);font-size:13px;line-height:1.5}
+  @media(max-width:640px){header h1{font-size:22px}.row>*{flex:1 1 100%}.row .shrink{flex:1 1 100%}}
+</style>
+</head>
+<body>
+<header>
+  <h1>QMS Study Helper</h1>
+  <p>Tối ưu phần việc vặt: tách link từ QR, tóm tắt bản tin, tạo flashcard và checklist. Bạn vẫn tự trả lời 10 câu và tự bấm Gửi.</p>
+</header>
+<main>
+  <section>
+    <h2>1) Dán QR / link và tách bước 1 – bước 2</h2>
+    <label for="qrFile">Ảnh QR (nếu trình duyệt hỗ trợ đọc mã)</label>
+    <input id="qrFile" type="file" accept="image/*">
+    <p id="qrStatus" class="hint">Hoặc dán link sau khi quét QR, hay dán cả đoạn text có chứa link vào ô dưới.</p>
+    <label for="pasteArea">Text / link dán vào</label>
+    <textarea id="pasteArea" placeholder="Dán link QR, link Drive bước 1 và link Microsoft Forms bước 2 vào đây..."></textarea>
+    <div class="row" style="margin-top:10px">
+      <button id="analyzeLinksBtn" type="button">Tách link tự động</button>
+      <button id="newMonthBtn" class="ghost shrink" type="button">Bắt đầu tháng mới</button>
+    </div>
+    <label for="topic">Tháng / chủ đề</label>
+    <input id="topic" placeholder="Ví dụ: Tháng 12 — Điều 3: Kiểm tra">
+    <label for="bulletinUrl">Link bước 1: bản tin cần đọc</label>
+    <div class="row"><input id="bulletinUrl" placeholder="https://drive.google.com/..."><button class="secondary shrink" type="button" data-open="bulletinUrl">Mở bản tin</button></div>
+    <label for="quizUrl">Link bước 2: bài test</label>
+    <div class="row"><input id="quizUrl" placeholder="https://forms.cloud.microsoft/..."><button class="green shrink" type="button" data-open="quizUrl">Mở bài test</button></div>
+  </section>
+
+  <section>
+    <h2>2) Dán nội dung bản tin để học nhanh</h2>
+    <p class="hint">Mở bản tin ở bước 1, copy phần text chính rồi dán vào đây. App chạy hoàn toàn trong trình duyệt, không gửi nội dung đi đâu.</p>
+    <textarea id="bulletinText" class="big" placeholder="Dán nội dung bản tin QMS vào đây..."></textarea>
+    <div class="row" style="margin-top:10px">
+      <button id="summarizeBtn" type="button">Tóm tắt + tạo flashcard</button>
+      <button id="sampleBtn" class="secondary shrink" type="button">Dùng đoạn mẫu để thử</button>
+    </div>
+    <div id="keywords" style="margin-top:12px"></div>
+    <h3>Ý chính dễ bị hỏi</h3>
+    <ul id="summary"><li class="hint">Chưa có tóm tắt.</li></ul>
+    <h3>Flashcard điền khuyết — chạm để xem đáp án</h3>
+    <div id="flashcards" class="cards"><p class="hint">Flashcard sẽ hiện ở đây.</p></div>
+    <h3>Tự kiểm tra trước khi mở form</h3>
+    <div id="selfCheck"><p class="hint">Đánh dấu từng ý khi bạn tự giải thích được bằng lời của mình.</p></div>
+    <p id="readyStatus" class="hint"></p>
+  </section>
+
+  <section>
+    <h2>3) Checklist làm bài trong vài phút</h2>
+    <div class="row">
+      <div><div class="timer" id="timer">00:00</div><p class="hint">Bấm giờ để tự theo dõi, không liên quan thời gian hệ thống ghi nhận.</p></div>
+      <button id="timerBtn" class="secondary shrink" type="button">Bắt đầu bấm giờ</button>
+      <button id="timerResetBtn" class="ghost shrink" type="button">Đặt lại giờ</button>
+    </div>
+    <div id="checklist">
+      <label class="check"><input type="checkbox"> Đã đọc tóm tắt và lật hết flashcard</label>
+      <label class="check"><input type="checkbox"> Đã mở đúng link bài test của tháng này</label>
+      <label class="check"><input type="checkbox"> Tự trả lời đủ 10 câu, không bỏ trống câu nào</label>
+      <label class="check"><input type="checkbox"> Rà lại các câu có chữ “không”, “trước”, “sau”, “tất cả”</label>
+      <label class="check"><input type="checkbox"> Tự bấm Gửi và chờ màn hình xác nhận</label>
+      <label class="check"><input type="checkbox"> Ghi lại điểm vào lịch sử bên dưới</label>
+    </div>
+    <p id="checkStatus" class="hint"></p>
+  </section>
+
+  <section>
+    <h2>4) Lịch sử từng tháng</h2>
+    <div class="row">
+      <input id="score" inputmode="decimal" placeholder="Điểm, ví dụ 9/10">
+      <button id="saveHistoryBtn" class="shrink" type="button">Lưu kết quả</button>
+      <button id="exportBtn" class="secondary shrink" type="button">Xuất JSON</button>
+    </div>
+    <label for="importFile">Nhập lại lịch sử từ file JSON đã xuất</label>
+    <input id="importFile" type="file" accept="application/json,.json">
+    <table><thead><tr><th>Ngày</th><th>Chủ đề</th><th>Điểm</th></tr></thead><tbody id="historyBody"></tbody></table>
+  </section>
+</main>
+<footer>QMS Study Helper v1.0.0 · Dữ liệu chỉ lưu trong trình duyệt của bạn. Hãy xuất JSON định kỳ nếu muốn giữ lịch sử khi đổi máy.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fields=['pasteArea','topic','bulletinUrl','quizUrl','bulletinText','score'];
+fields.forEach(id=>{const v=localStorage.getItem('qms_'+id); if(v!==null)$(id).value=v; $(id).addEventListener('input',()=>localStorage.setItem('qms_'+id,$(id).value));});
+function persistFields(){fields.forEach(id=>localStorage.setItem('qms_'+id,$(id).value));}
+
+function extractUrls(text){return [...new Set((text.match(/https?:\/\/[^\s<>"')]+/gi)||[]).map(u=>u.replace(/[.,;]+$/,'')))];}
+function analyzeLinks(){
+  const urls=extractUrls($('pasteArea').value);
+  if(!urls.length){$('qrStatus').innerHTML='<span class="warn">Chưa thấy link nào trong ô dán.</span>';return;}
+  const bulletin=urls.find(u=>/drive\.google|docs\.google/i.test(u));
+  const quiz=urls.find(u=>/forms\.cloud\.microsoft|forms\.office|docs\.google\.com\/forms/i.test(u));
+  if(bulletin)$('bulletinUrl').value=bulletin;
+  if(quiz)$('quizUrl').value=quiz;
+  if(!bulletin&&urls[0])$('bulletinUrl').value=urls[0];
+  if(!quiz&&urls.length>1)$('quizUrl').value=urls[urls.length-1];
+  persistFields();
+  $('qrStatus').innerHTML='<span class="ok">Đã tách '+urls.length+' link.</span> Kiểm tra lại đúng tháng rồi mới mở bài test.';
+}
+$('analyzeLinksBtn').onclick=analyzeLinks;
+$('newMonthBtn').onclick=()=>{
+  if(!confirm('Xóa link, nội dung bản tin và checklist của tháng cũ? Lịch sử điểm vẫn được giữ.'))return;
+  ['pasteArea','topic','bulletinUrl','quizUrl','bulletinText','score'].forEach(id=>{$(id).value='';localStorage.removeItem('qms_'+id);});
+  document.querySelectorAll('#checklist input').forEach(cb=>cb.checked=false);
+  $('summary').innerHTML='<li class="hint">Chưa có tóm tắt.</li>';
+  $('flashcards').innerHTML='<p class="hint">Flashcard sẽ hiện ở đây.</p>';
+  $('selfCheck').innerHTML='<p class="hint">Đánh dấu từng ý khi bạn tự giải thích được bằng lời của mình.</p>';
+  $('keywords').innerHTML=''; $('readyStatus').textContent=''; $('qrStatus').textContent='Đã sẵn sàng cho tháng mới.';
+  seconds=0; renderTimer(); updateChecklist();
+};
+document.querySelectorAll('[data-open]').forEach(btn=>btn.onclick=()=>{
+  const url=$(btn.dataset.open).value.trim();
+  if(!/^https?:\/\//i.test(url)){alert('Link chưa hợp lệ. Hãy dán link đầy đủ bắt đầu bằng https://');return;}
+  window.open(url,'_blank','noopener');
+});
+$('qrFile').addEventListener('change',async e=>{
+  const file=e.target.files[0]; if(!file)return;
+  if(!('BarcodeDetector' in window)){$('qrStatus').innerHTML='<span class="warn">Trình duyệt này chưa hỗ trợ đọc QR từ ảnh.</span> Hãy quét bằng camera rồi dán link vào ô dưới.';return;}
+  try{
+    const detector=new BarcodeDetector({formats:['qr_code']});
+    const bitmap=await createImageBitmap(file);
+    const codes=await detector.detect(bitmap);
+    if(!codes.length)throw new Error('no qr');
+    $('pasteArea').value=codes[0].rawValue; analyzeLinks();
+  }catch(err){$('qrStatus').innerHTML='<span class="warn">Chưa đọc được QR trong ảnh.</span> Thử ảnh rõ hơn hoặc dán link sau khi quét.';}
+});
+
+const KEYWORDS=['kiểm tra','tuân thủ','phải','không được','trách nhiệm','trước khi','sau khi','quy trình','tiêu chuẩn','an toàn','chất lượng','báo cáo','xác nhận','đảm bảo','nguy cơ','sự cố','thiết bị','hồ sơ','đào tạo','quy định'];
+const STOP=new Set('và của là các có được trong để cho với một những này đó khi đã sẽ bị tại từ theo như về hoặc nếu thì mà cũng không người việc'.split(' '));
+function splitSentences(text){
+  const lines=text.replace(/\r/g,'\n').split(/\n+/).map(s=>s.trim()).filter(Boolean);
+  const out=[];
+  lines.forEach(line=>{
+    const clean=line.replace(/^[-•*]\s*/,'').replace(/^\d+[.)]\s*/,'');
+    clean.split(/(?<=[.!?…])\s+/).map(s=>s.trim()).filter(s=>s.length>=35).forEach(s=>out.push(s));
+  });
+  return [...new Set(out)];
+}
+function summarize(){
+  const text=$('bulletinText').value.trim();
+  if(text.length<120){alert('Nội dung còn ngắn. Hãy dán phần chính của bản tin, ít nhất vài đoạn.');return;}
+  const sentences=splitSentences(text);
+  const scored=sentences.map((s,i)=>{
+    const low=s.toLowerCase(); let score=0;
+    KEYWORDS.forEach(k=>{if(low.includes(k))score+=k.includes(' ')?3:2;});
+    if(/\d/.test(s))score+=1;
+    if(s.length>70&&s.length<240)score+=1;
+    return {s,i,score};
+  }).sort((a,b)=>b.score-a.score||a.i-b.i).slice(0,8).sort((a,b)=>a.i-b.i);
+  $('summary').innerHTML=scored.map(x=>'<li>'+esc(x.s)+'</li>').join('')||'<li>Chưa tách được ý chính.</li>';
+
+  const freq={};
+  text.toLowerCase().replace(/[^a-zà-ỹ0-9\s]/gi,' ').split(/\s+/).forEach(w=>{if(w.length>3&&!STOP.has(w))freq[w]=(freq[w]||0)+1;});
+  const topWords=Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,14);
+  $('keywords').innerHTML='<b>Từ khóa nổi bật:</b> '+topWords.map(([w,n])=>'<span class="pill">'+esc(w)+' · '+n+'</span>').join('');
+
+  $('flashcards').innerHTML=scored.map((x,idx)=>{
+    const low=x.s.toLowerCase();
+    const key=KEYWORDS.filter(k=>low.includes(k)).sort((a,b)=>b.length-a.length)[0];
+    let front=x.s;
+    if(key){const pos=low.indexOf(key); front=x.s.slice(0,pos)+'_____'+x.s.slice(pos+key.length);}
+    return '<button type="button" class="flash" data-answer="'+esc(x.s)+'" data-front="'+esc(front)+'"><b>Thẻ '+(idx+1)+'</b><p>'+esc(front)+'</p><span class="hint">Chạm để xem câu gốc</span></button>';
+  }).join('');
+  document.querySelectorAll('.flash').forEach(card=>card.onclick=()=>{
+    const showing=card.dataset.showing==='1';
+    card.querySelector('p').textContent=showing?card.dataset.front:card.dataset.answer;
+    card.dataset.showing=showing?'0':'1';
+  });
+
+  $('selfCheck').innerHTML=scored.map((x,idx)=>'<label class="check"><input type="checkbox" class="self-check"> Tôi giải thích được ý '+(idx+1)+': '+esc(x.s.slice(0,110))+(x.s.length>110?'…':'')+'</label>').join('');
+  document.querySelectorAll('.self-check').forEach(cb=>cb.onchange=updateReady);
+  updateReady();
+}
+function updateReady(){
+  const boxes=[...document.querySelectorAll('.self-check')];
+  if(!boxes.length)return;
+  const done=boxes.filter(b=>b.checked).length;
+  $('readyStatus').innerHTML=done===boxes.length?'<span class="ok">Đã sẵn sàng mở bài test.</span>':'Đã tự kiểm tra '+done+'/'+boxes.length+' ý chính.';
+}
+$('summarizeBtn').onclick=summarize;
+$('sampleBtn').onclick=()=>{
+  $('bulletinText').value='Kiểm tra là bước xác nhận công việc, thiết bị và hồ sơ đáp ứng đúng tiêu chuẩn trước khi chuyển sang công đoạn tiếp theo. Trước khi bắt đầu, người thực hiện phải kiểm tra tình trạng thiết bị, vật tư và điều kiện an toàn tại nơi làm việc. Trong quá trình làm việc, nhân viên cần tuân thủ đúng quy trình và không được bỏ qua các điểm kiểm tra bắt buộc. Khi phát hiện sự cố hoặc nguy cơ ảnh hưởng đến chất lượng, nhân viên phải dừng lại, báo cáo cho cấp trên và ghi nhận vào hồ sơ. Sau khi hoàn thành, kết quả kiểm tra cần được xác nhận rõ ràng để đảm bảo truy xuất được trách nhiệm. Việc kiểm tra đều đặn giúp giảm lỗi, bảo vệ an toàn và nâng cao chất lượng sản phẩm.';
+  persistFields(); summarize();
+};
+
+let seconds=0,timerId=null;
+function renderTimer(){$('timer').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');}
+$('timerBtn').onclick=()=>{
+  if(timerId){clearInterval(timerId);timerId=null;$('timerBtn').textContent='Tiếp tục bấm giờ';}
+  else{timerId=setInterval(()=>{seconds++;renderTimer();},1000);$('timerBtn').textContent='Tạm dừng';}
+};
+$('timerResetBtn').onclick=()=>{seconds=0;renderTimer();};
+function updateChecklist(){
+  const boxes=[...document.querySelectorAll('#checklist input')];
+  const done=boxes.filter(b=>b.checked).length;
+  $('checkStatus').innerHTML=done===boxes.length?'<span class="ok">Hoàn tất checklist tháng này.</span>':'Đã xong '+done+'/'+boxes.length+' mục.';
+}
+document.querySelectorAll('#checklist input').forEach(cb=>cb.onchange=updateChecklist); updateChecklist();
+
+function loadHistory(){try{return JSON.parse(localStorage.getItem('qms_history')||'[]');}catch(e){return[];}}
+function renderHistory(){
+  const rows=loadHistory();
+  $('historyBody').innerHTML=rows.length?rows.map(r=>'<tr><td>'+esc(r.date)+'</td><td>'+esc(r.topic)+'</td><td>'+esc(r.score)+'</td></tr>').join(''):'<tr><td colspan="3" class="hint">Chưa có lịch sử.</td></tr>';
+}
+$('saveHistoryBtn').onclick=()=>{
+  const topic=$('topic').value.trim()||'QMS hàng tháng';
+  const score=$('score').value.trim();
+  if(!score){alert('Hãy nhập điểm trước khi lưu.');return;}
+  const rows=loadHistory(); rows.unshift({date:new Date().toLocaleDateString('vi-VN'),topic,score});
+  localStorage.setItem('qms_history',JSON.stringify(rows)); renderHistory();
+};
+$('exportBtn').onclick=()=>{
+  const blob=new Blob([JSON.stringify(loadHistory(),null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='qms-history.json'; a.click(); URL.revokeObjectURL(a.href);
+};
+$('importFile').addEventListener('change',async e=>{
+  const file=e.target.files[0]; if(!file)return;
+  try{
+    const data=JSON.parse(await file.text());
+    if(!Array.isArray(data)||data.some(r=>!r.date||!r.topic||!r.score))throw new Error('bad format');
+    if(!confirm('Nhập '+data.length+' dòng lịch sử và thay lịch sử hiện tại?'))return;
+    localStorage.setItem('qms_history',JSON.stringify(data)); renderHistory();
+  }catch(err){alert('File JSON không đúng định dạng lịch sử QMS.');}
+});
+renderHistory(); renderTimer();
+</script>
+</body>
+</html>
